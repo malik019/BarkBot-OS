@@ -18,7 +18,7 @@ De EEVE Toadi robotmaaier ombouwen tot een **autonome indoor AI-hondenvriend, tr
 
 ## 🏗️ Hardware-architectuur
 
-![BarkBot OS Hardware Blokdiagram](docs/BarkBot-OS.jpg)
+![BarkBot OS Hardware Blokdiagram](docs/BarkBot-OS.svg)
 
 ### [A] Interne Toadi Hardware (Hergebruikte Basis)
 
