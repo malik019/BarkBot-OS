@@ -62,3 +62,15 @@ De EEVE Toadi robotmaaier ombouwen tot een **autonome indoor AI-hondenvriend, tr
 ## 📝 Architecture Decision Records (ADR)
 - **ADR-001 (2026-11-24) — Volledige LAN-isolatie:** Na het faillissement van EEVE in juli 2026 wordt alle WAN/internettoegang van de Toadi op routerniveau geblokkeerd zodat het systeem 100% lokaal draait zonder cloud-timeouts.
 - **ADR-002 (2026-11-24) — Draadloze ESP32 uitbreidings-pod:** Nieuwe sensoren en actuatoren worden via een losse ESP32-S3 over Wi-Fi aangestuurd om de waterdichte Toadi-behuizing en het moederbord intact te houden.
+
+### [C] Spanningsniveaus & Voedingsrails (Power Map)
+
+| Deelsysteem / Rail | Spanningsniveau | Opmerkingen & Controle |
+| :--- | :--- | :--- |
+| **Netadapter Ingang** | **100–240V AC (50/60 Hz)** | Standaard Belgisch stopcontact naar EEVE-voedingsblok |
+| **Laadstation Contacten** | **~24V – 29.4V DC** | Controleer exacte output op label van de EEVE-adapter |
+| **Interne Li-Ion Accu** | **21.6V–25.2V nominaal** (~18V–29.4V) | Beveiligd door interne BMS (15–30 min laden bij diepontlading) |
+| **Wielmotoren** | **24V DC** (Accuspanning) | Rechtstreeks via interne borstelloze motordrivers |
+| **NVIDIA Jetson Nano** | **5.0V DC** (tot 4A) | Omlaag geregeld via interne DC-DC buck-converter |
+| **Camera, Audio & Logica** | **3.3V & 1.8V DC** | Interne rails op het Jetson carrier board (MIPI, UART, GPIO) |
+| **Externe Honden-Pod** | **5.0V DC** (USB Powerbank) | Aparte 5V-voeding voor ESP32-S3, servo en NeoPixels |
