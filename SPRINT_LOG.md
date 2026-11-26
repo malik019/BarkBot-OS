@@ -31,3 +31,11 @@
 - **Interne Li-Ion Accu:** `14.8V 5Ah` (`74Wh`, laadspanning `16.8V`, max `5A`, MFD `15-01-2022`)
 - **Netwerk MAC-adres (Jetson):** `48:b0:2d:67:ad:33` (RJ45 Ethernet + Wi-Fi)
 - **Toadi Vast LAN IP:** `192.168.1.XXX` *(in te vullen bij Story 1.4)*
+
+---
+
+## 📌 Notitie voor Morgen (27-11-2026) — Start Story 1.4
+1. **Netwerkkabel (RJ45) aansluiten:** Sluit een Ethernet-kabel aan op de RJ45-poort naast het Jetson-koelblok (zie `docs/images/14-ethernet-poort-rtc-batterij.png`) en verbind deze met de router/switch (zo omzeilen we de oude EEVE-app voor Wi-Fi setup).
+2. **IP-adres opzoeken via MAC (`48:b0:2d:67:ad:33`):** Scan het netwerk vanaf `titan` met `sudo nmap -sn 192.168.1.0/24 | grep -B 2 -i "48:b0:2d:67:ad:33"` (pas subnet aan indien nodig) en stel een vast IP in op de router + blokkeer WAN/internettoegang.
+3. **Lokale API & poorten testen:** Check welke poorten open staan (`nmap -p 1-10000 <TOADI-IP>`) en test `curl -v http://<TOADI-IP>:8080/` voor de batterij- en robotstatus.
+4. **Blokdiagram bijwerken:** In `docs/BarkBot-OS.drawio` het accu-blok nog aanpassen naar `14.8V 5Ah / 74Wh (max 16.8V)` + `STM32 (U15)` + `RJ45 Ethernet`.
