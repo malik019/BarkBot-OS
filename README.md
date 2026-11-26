@@ -1,76 +1,79 @@
 # 🐾 BarkBot OS (ToadiPup)
 
-> **Status:** Actief — Sprint 1 (Hardware & Architectuur)  
-> **Hardware:** EEVE Toadi / Willow (NVIDIA Jetson Nano) + ESP32-S3 Honden-Pod  
+> **Status:** Actief — Sprint 1 (Hardware Inspectie & Netwerk Isolatie)  
+> **Hardware:** EEVE Toadi / Willow (NVIDIA Jetson Nano + STM32 Co-Processor)  
+> **Kernopdracht (2 maanden):** Lokaal herstel + BMS & Telemetrie naar **InfluxDB & Grafana**  
 > **Netwerk:** 100% Lokaal (LAN-only, geen cloudverbinding nodig)  
 
 ---
 
-## 🎯 Projectdoel
-De EEVE Toadi robotmaaier ombouwen tot een **autonome indoor AI-hondenvriend, trainer en slimme thuisrover**. Het bestaande onderstel, de 4K nachtzichtcamera, luidspreker, accu en het laadstation worden hergebruikt en uitgebreid met een modulaire webinterface en snoepjesdispenser.
+## 🎯 Projectdoel (Stageopdracht — 2 Maanden)
 
-### Kernfuncties
-- **Speelkameraad:** Herkent en volgt de hond zelfstandig en reageert met speelse bewegingen ("kwispelen"), blafgeluiden en een trektouw achteraan.
-- **Automatische Hondentrainer:** Geeft stemcommando's (*"Zit"*, *"Blijf"*), controleert de houding via AI-camera, geeft een klikkergeluid en beloont met een brokje.
-- **Modulaire Webinterface:** Bestuurbaar vanaf elke smartphone of pc met live videostream, virtuele joystick en uitbreidbare plug-in modi.
+### Kernopdracht (MVP)
+Een bestaande EEVE Toadi robotmaaier — waarvan de cloudondersteuning van de fabrikant is weggevallen — mechanisch en softwarematig ombouwen tot een **volledig lokaal (LAN-only) werkende en gemonitorde indoor rover**:
+1. **Hardware & Netwerk Herstel:** Interne hardware (Jetson Nano, 12V 3S2P accu/BMS, wielmotoren, camera en laadstation) testen, veilig maken voor binnen en lokaal bereikbaar maken zonder cloudservers.
+2. **Data-opslag & Grafische Webinterface (InfluxDB & Grafana):** Telemetrie en BMS-waarden (accuspanning, laadstatus, verbruik, motorstatus) uitlezen naar **InfluxDB** en visualiseren in een live **Grafana**-dashboard met basisbesturing.
+
+### Optionele Uitbreidingen (Indien tijd beschikbaar)
+- **Custom Webapplicatie (FastAPI + WebSockets):** Eigen webinterface voor directe besturing met lage vertraging (virtuele joystick, live camera, audio).
+- **Honden-interactie & Edge AI:** Draadloze ESP32-S3 Honden-Pod (snoepjesdispenser + ToF-trapbeveiliging) en YOLOv8 hondendetectie / `"Zit"`-trainer op de Jetson GPU.
 
 ---
 
-## 🏗️ Hardware-architectuur
+## 🏗 Hardware-architectuur
 
 ![BarkBot OS Hardware Blokdiagram](docs/BarkBot-OS.svg)
 
 ### [A] Interne Toadi Hardware (Hergebruikte Basis)
 
-| Component | Specificatie | Functie in BarkBot OS | Status |
+| Component | Specificatie (Geverifieerd) | Functie in BarkBot OS | Status |
 | :--- | :--- | :--- | :--- |
-| **Hoofdcomputer** | NVIDIA Jetson Nano (4-core ARM + 128-core GPU) | Linux OS (eOS), FastAPI webserver & YOLOv8 AI | ✅ Actief |
-| **Camera** | 4K RGB + IR-verlichting | Hondendetectie, houdingsherkenning (`Zit`/`Sta`) & live stream | ✅ Actief |
+| **Hoofdcomputer** | NVIDIA Jetson Nano (4-core ARM + 128-core GPU) | Linux OS (eOS), lokale API (`:8080`) & telemetrie-collector | ✅ Actief |
+| **Co-Processor** | Gesloten MCU (vermoedelijk **STM32**, LQFP, IC's weggelaserd) | Real-time motorsturing, veiligheidsbewaking & BMS-laadregeling | 🔒 Gesloten (via Jetson) |
+| **Accupakket** | **6x Li-Ion cellen in 3S2P (12V systeem)** (~11,1V nom. / 12,6V max) | Hoofdvoeding voor elektronica en aandrijving | ✅ Geverifieerd |
+| **Laadstation** | **24V DC** externe netadapter | Laadt het 12V 3S2P accupakket op via laadregelaar op carrier PCB | ✅ Geverifieerd |
+| **Camera** | 4K RGB + IR-verlichting | Live camerastream & optionele hondendetectie | ✅ Actief |
 | **Aandrijving** | 2x Borstelloze wielmotoren + encoders | Rijden, draaien en speels "kwispelen" | ⚠️ Snelheid begrenzen |
-| **Voeding** | Li-Ion accu (24V) + Laadstation | Zelfstandig dokken en opladen | ✅ Actief |
-| **Audio & Scherm** | Ingebouwde luidspreker + Front display | Stemcommando's, klikker, blafgeluiden & oog-animaties | ✅ Actief |
+| **Audio & Scherm** | Ingebouwde luidspreker + Front display | Stemcommando's, klikker, geluiden & statusweergave | ✅ Actief |
 | **Veiligheid** | Bots- & kantelsensoren | Directe hardware-noodstop bij botsing | ✅ Actief |
-| **Maaidek** | Maaikop + 4 messen | **Verwijderd** voor veiligheid van hond en vloer | 🛠️ Te demonteren |
+| **Maaidek** | Maaikop + 4 messen | **Verwijderd** voor veiligheid van hond en vloer | ✅ Gedemonteerd |
 
-### [B] Externe Honden-Pod (Bovenop Gemonteerde Uitbreiding)
+### [B] Spanningsniveaus & Voedingsrails (Power Map)
 
-| Component | Specificatie | Functie in BarkBot OS | Interface |
+| Deelsysteem / Rail | Spanningsniveau | Opmerkingen & Controle |
+| :--- | :--- | :--- |
+| **Netadapter Ingang** | **100–240V AC (50/60 Hz)** | Standaard stopcontact naar EEVE 24V-voedingsblok |
+| **Laadstation Contacten** | **24V DC** | Geverifieerd op EEVE-adapter; wordt intern omlaag geregeld |
+| **Interne Li-Ion Accu (6 cellen)** | **12V systeem (3S2P: ~11,1V nom. / 12,6V max)** | 3 cellen in serie × 2 parallel, beveiligd door interne BMS |
+| **NVIDIA Jetson Nano** | **5.0V DC** (tot 4A) | Omlaag geregeld via interne DC-DC buck-converter |
+| **Camera, Audio & Logica** | **3.3V & 1.8V DC** | Interne rails op het Jetson carrier board (MIPI, UART, GPIO) |
+| **Externe Honden-Pod (Optioneel)** | **5.0V DC** (USB Powerbank) | Aparte 5V-voeding voor ESP32-S3, servo en NeoPixels |
+
+### [C] Optionele Externe Honden-Pod (Sprint 4)
+
+| Component | Specificatie | Functie | Interface |
 | :--- | :--- | :--- | :--- |
 | **Sub-controller** | ESP32-S3 Dev Board | Stuurt snoepjesautomaat, LED's en trap-sensoren aan | Lokale Wi-Fi (HTTP/MQTT) |
 | **Snoepjesautomaat** | MG996R Servo + 3D-geprinte vijzel | Geeft 1 brokje per keer als beloning | PWM (ESP32) |
 | **Trapbeveiliging** | 2x VL53L0X ToF afstandssensoren | Detecteert afgrond/trap en stuurt noodstop | I2C (ESP32) |
 | **Sfeerverlichting** | WS2812B NeoPixel RGB-strip | Visuele feedback (Groen = beloning, Blauw = luisteren) | Data-pin (ESP32) |
-| **Speelmodule** | Flexibele veer + trektouw achteraan | Veilig trek- en achtervolgingsspel | Mechanisch |
-| **Voeding Pod** | 10.000mAh USB Powerbank | Eigen 5V-voeding los van de maaier-accu | USB |
 
 ---
 
 ## 🚀 Agile Roadmap (Sprints)
 
-- [x] **Sprint 1 — Story 1.1:** Hardware-architectuur en blokdiagram ontwerpen (`BarkBot-OS.drawio`).
-- [ ] **Sprint 1 — Story 1.2:** Maaidek/messen verwijderen, bodemplaat afdichten en wielen binnenvriendelijk maken.
-- [ ] **Sprint 1 — Story 1.3:** Vast LAN-IP instellen, internettoegang blokkeren en lokale `:8080` API testen.
-- [ ] **Sprint 2 — Story 2.1:** Python **FastAPI** backend met WebSockets opzetten.
-- [ ] **Sprint 2 — Story 2.2:** Mobiele webinterface bouwen (live camera, begrensde joystick, `Kwispel`, `Blaf`, `Dokken`).
-- [ ] **Sprint 3 — Story 3.1:** ESP32-S3 Honden-Pod bedraden (snoepjesservo, NeoPixels, ToF-trapbeveiliging).
-- [ ] **Sprint 3 — Story 3.2:** `Geef Snoepje`-knop en automatische trap-noodstop koppelen aan webinterface.
-- [ ] **Sprint 4 — Story 4.1:** YOLOv8 hondendetectie en "Volg mij"-modus activeren op de Jetson GPU.
-- [ ] **Sprint 4 — Story 4.2:** Automatische `"Zit"`-trainingsloop met klikker, beloning en trainingslogboek.
+- [x] **Sprint 1 — Story 1.1:** Hardware-architectuur, schaalbaar blokdiagram (`docs/BarkBot-OS.svg`) en documentatie opzetten.
+- [x] **Sprint 1 — Story 1.2 & 1.3:** Droge schoonmaak, 24V-check, PCB-inspectie (12V 3S2P / STM32) en demontage maaidek.
+- [ ] **Sprint 1 — Story 1.4:** Vast LAN-IP instellen, internettoegang blokkeren en lokale `:8080` API + BMS-waarden testen.
+- [ ] **Sprint 2 — Story 2.1:** Python telemetrie-collector bouwen in `backend/` voor lokale Toadi API (`:8080`).
+- [ ] **Sprint 2 — Story 2.2:** **InfluxDB** opzetten voor opslag van BMS- en sensordata (12V spanning, laadstatus, verbruik).
+- [ ] **Sprint 2 — Story 2.3:** **Grafana** dashboard bouwen voor live grafische monitoring en robotbesturing.
+- [ ] **Sprint 3 — Story 3.1 (Optioneel):** Eigen **FastAPI + WebSockets** webinterface voor directe besturing (joystick, camera, audio).
+- [ ] **Sprint 4 — Story 4.1 & 4.2 (Optioneel):** ESP32-S3 Honden-Pod (snoepjes + ToF-trapbeveiliging) en YOLOv8 `"Zit"`-trainer.
 
 ---
 
 ## 📝 Architecture Decision Records (ADR)
 - **ADR-001 (2026-11-24) — Volledige LAN-isolatie:** Na het faillissement van EEVE in juli 2026 wordt alle WAN/internettoegang van de Toadi op routerniveau geblokkeerd zodat het systeem 100% lokaal draait zonder cloud-timeouts.
-- **ADR-002 (2026-11-24) — Draadloze ESP32 uitbreidings-pod:** Nieuwe sensoren en actuatoren worden via een losse ESP32-S3 over Wi-Fi aangestuurd om de waterdichte Toadi-behuizing en het moederbord intact te houden.
-
-### [C] Spanningsniveaus & Voedingsrails (Power Map)
-
-| Deelsysteem / Rail | Spanningsniveau | Opmerkingen & Controle |
-| :--- | :--- | :--- |
-| **Netadapter Ingang** | **100–240V AC (50/60 Hz)** | Standaard Belgisch stopcontact naar EEVE-voedingsblok |
-| **Laadstation Contacten** | **~24V – 29.4V DC** | Controleer exacte output op label van de EEVE-adapter |
-| **Interne Li-Ion Accu** | **21.6V–25.2V nominaal** (~18V–29.4V) | Beveiligd door interne BMS (15–30 min laden bij diepontlading) |
-| **Wielmotoren** | **24V DC** (Accuspanning) | Rechtstreeks via interne borstelloze motordrivers |
-| **NVIDIA Jetson Nano** | **5.0V DC** (tot 4A) | Omlaag geregeld via interne DC-DC buck-converter |
-| **Camera, Audio & Logica** | **3.3V & 1.8V DC** | Interne rails op het Jetson carrier board (MIPI, UART, GPIO) |
-| **Externe Honden-Pod** | **5.0V DC** (USB Powerbank) | Aparte 5V-voeding voor ESP32-S3, servo en NeoPixels |
+- **ADR-002 (2026-11-24) — Draadloze ESP32 uitbreidings-pod:** Optionele extra sensoren en actuatoren worden via een losse ESP32-S3 over Wi-Fi aangestuurd om de Toadi-behuizing en het moederbord intact te houden.
+- **ADR-003 (2026-11-26) — Geen directe firmware-flash op carrier MCU:** Inspectie van het carrier board toonde aan dat alle IC-typenummers zijn weggelaserd en de co-processor (vermoedelijk STM32) gesloten is. Alle BMS- (12V 3S2P) en sensordata wordt daarom veilig via de **NVIDIA Jetson Nano** laag uitgelezen richting **InfluxDB & Grafana**.
