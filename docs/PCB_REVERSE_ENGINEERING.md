@@ -7,31 +7,32 @@
 
 ---
 
-## 1. Bovenzijde Carrier Board & Modules
+## 1. Bovenzijde Carrier Board — Logische Componenten & Voedingsrails
+
+![Logische componentenmap bovenzijde carrier board TPCB0000008](images/27-pcb-bovenkant-annotated-map.png)
 
 ![Totaaloverzicht open behuizing en carrier PCB](images/02-binnenkant-overzicht-pcb.png)
 
-| Subsysteem / Ref | Identificatie | Functie & Waarnemingen |
+| Referentie | Zichtbare Opdruk / Behuizing | Logische Functie & Technische Onderbouwing |
 | :--- | :--- | :--- |
 | **Hoofdcomputer** | **NVIDIA Jetson Nano Production Module** (`900-13448-0020-000`, P3448, 16GB eMMC) | Draait Linux (eOS) en lokale API (`:8080`). Onder de QR-sticker bevindt zich het ongeplaatste 6-pins soldeerveld **`J50`** (UART Serial Console & Recovery). |
-| **Netwerk & RTC** | **RJ45 Ethernet-poort** + **`B1`** (CR2032 houder) | Fysieke netwerkaansluiting direct naast het Jetson-koelblok + knoopcel voor de Real-Time Clock. |
-| **4G LTE-modem** | **Quectel `EG91-EX`** + **`J11`** (SIM) + **Antenova `SR4L002`** | Mobiele dataverbinding (ongebruikt in onze LAN-only opstelling). |
-| **GPS-ontvanger** | **u-blox `GY-NEO6MV2`** | Buitennavigatie (ongebruikt binnenshuis). |
-| **Voeding & Beveiliging** | **`F1` (`30A` steekzekering)**, **`R005` (5mΩ shunt)**, **`Q20`**, **`D4`**, **`4R7` spoelen** | Hoofdbeveiliging (30A), stroommeting voor accubeheer en DC-DC buck-converters (24V ingang → 14.8V laadspanning / 5V / 3.3V). |
-| **BLDC Gate-Drivers** | **`U4_MO`** + **`220` (22µH) spoelen** + **`470µF 63V` elco's** | Hoogvermogen aansturing van de borstelloze wiel- en maaimotoren. |
-| **Front-PCB (`06/06/2019`)** | Connectoren **`J1` (Camera)**, **`SCREEN`**, **`GPS` (`J10`)**, **`HEATER`**, **`J15 MIC`** | Verbindt de 4K-camera (flatcable), frontdisplay, lensverwarming, microfoon en luidspreker. |
+| **Magnetische Reed Switch** | Zwarte SMD reed-schakelaar (uiterst links naast `J26` / `D12`) | **Deksel- / Noodschakelaar (Lid Sensor):** Detecteert via een magneet in de bovenkap of de behuizing gesloten is (schakelt anders maaimotoren/rijmodus uit). |
+| **`U4_MO`** (en zuster-drivers) | **TSSOP-38 / HTSSOP-48** + **`220` (22µH) spoelen** + **`471` (`470µF 63V` WE elco's)** | **3-Fase BLDC Gate-Drivers (bijv. TI DRV8301 / DRV8323):** Sturen de 12 vermogens-MOSFETs aan de onderkant aan (`_M0` en `_M1`). |
+| **`U5`** (bij `R21`) | **QFN-16 / DFN** + **`4R7` (4,7µH) spoel** | **DC-DC Buck-Converter (5V Hoofdrail):** Zet 14,8V–24V omlaag naar **5,0V** voor de NVIDIA Jetson Nano. |
+| **4V Buck-Converter** | **QFN** + **`4R7` spoel** + **`101` (`100µF 16V` WE elco's)** bij `TP43_4V` / `D8_4V` | **3,8V–4,2V Voedingsrail (`TP43_4V` / `TP44_4V`):** Specifieke voeding voor het **Quectel `EG91-EX` 4G LTE-modem** (met SIM-slot `J11` & Antenova `SR4L002` antenne). |
+| **5V Hulpspanning** | **SOIC-8 / QFN** + **`4R7` spoel** bij `D8_5V` / `L6_5` (`C127_5V`–`C129_5V`) | **5V I/O & Ethernet Rail:** Voedt de RJ45 Ethernet-poort, microfoon (`J15 MIC`) en externe sensoren. |
+| **`Q20`, `D4`, `R005` & `U34`** | **D2PAK MOSFET** + **Schottky Diode** + **`R005` (5mΩ) Shunt** + **`U34` (SOT-23-5)** | **Accu-laadregelaar, Ompoolbeveiliging & Stroommeting:** `U34` (Current-Sense Amplifier) versterkt de spanning over shunt `R005` voor de BMS/STM32. |
+| **Zekeringen** | **`F1` (`30A` steekzekering)** + **3x rode `125` nano-zekeringen** | Hoofdbeveiliging (30A) voor accu/motoren + aparte beveiliging (1,25A/125V) voor de laadcontacten en hulpspanningen. |
+| **Netwerk, RTC & geheugen** | **RJ45 Ethernet**, **`U21`**, **`B1` (CR2032)**, **`U7` (SOIC-8)**, **`U9`/`U13`** | Fysieke netwerkpoort, ESD-beveiliging (`U21`), RTC-batterijhouder (`B1`) en configuratie-EEPROM (`U7`) + level shifters (`U9`/`U13`). |
+| **Front-PCB (`06/06/2019`)** | **`J1` (Camera)**, **`SCREEN`**, **`GPS` (`J10` u-blox NEO-6M)**, **`HEATER`**, **`J15 MIC`** | Verbindt de 4K-camera (flatcable), frontdisplay, GPS, lensverwarming, microfoon en luidspreker. |
 
 ---
 
 ## 2. Onderzijde Carrier Board — Logische IC-Mapping
 
-Omdat de opdruk op de chips is weggelaserd, zijn de componenten geïdentificeerd op basis van **behuizing (package), silkscreen-labels (`_M0`, `_M1`, `_AR1`, `_AR2`) en omliggende componenten**:
-
 ![Logische componentenmap onderkant carrier board TPCB0000008](images/26-pcb-onderkant-annotated-map.png)
 
 ![Onderkant carrier board TPCB0000008 met MOSFET-bruggen](images/23-pcb-onderkant-tpcb0000008.png)
-
-![Detail U15 (vermoedelijke STM32) en kristal X1](images/24-stm32-u15-kristal-detail.png)
 
 | Referentie | Behuizing (Package) | Logische Functie & Technische Onderbouwing |
 | :--- | :--- | :--- |
