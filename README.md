@@ -24,6 +24,8 @@ Een bestaande EEVE Toadi robotmaaier — waarvan de cloudondersteuning van de fa
 
 ![BarkBot OS Hardware Blokdiagram](docs/BarkBot-OS.svg)
 
+> 🔬 **Diepgaande PCB-analyse:** Bekijk het volledige [PCB Reverse-Engineering Dossier (TPCB0000008)](docs/PCB_REVERSE_ENGINEERING.md) voor de logische IC-mapping van boven- en onderzijde.
+
 ### [A] Interne Toadi Hardware (Hergebruikte Basis)
 
 | Component | Specificatie (Geverifieerd) | Functie in BarkBot OS | Status |
