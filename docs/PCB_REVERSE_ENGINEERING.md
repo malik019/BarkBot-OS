@@ -27,6 +27,8 @@
 
 Omdat de opdruk op de chips is weggelaserd, zijn de componenten geïdentificeerd op basis van **behuizing (package), silkscreen-labels (`_M0`, `_M1`, `_AR1`, `_AR2`) en omliggende componenten**:
 
+![Logische componentenmap onderkant carrier board TPCB0000008](images/26-pcb-onderkant-annotated-map.png)
+
 ![Onderkant carrier board TPCB0000008 met MOSFET-bruggen](images/23-pcb-onderkant-tpcb0000008.png)
 
 ![Detail U15 (vermoedelijke STM32) en kristal X1](images/24-stm32-u15-kristal-detail.png)
