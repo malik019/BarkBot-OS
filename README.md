@@ -1,6 +1,7 @@
 # 🐾 BarkBot OS (ToadiPup)
 
-> **Status:** Actief — Sprint 1 (Hardware Inspectie & Netwerk Isolatie)  
+>> **🎓 Type:** IoT > **Status:** Actief — Sprint 1 (Hardware Inspectie & Netwerk Isolatie) Embedded Systems Stageproject (Duur: 2 maanden)  
+> **Status:** Actief — Sprint 1 (Hardware Inspectie > **Status:** Actief — Sprint 1 (Hardware Inspectie & Netwerk Isolatie) Netwerk Isolatie)  
 > **Hardware:** EEVE Toadi / Willow (NVIDIA Jetson Nano + STM32 Co-Processor)  
 > **Kernopdracht (2 maanden):** Lokaal herstel + BMS & Telemetrie naar **InfluxDB & Grafana**  
 > **Netwerk:** 100% Lokaal (LAN-only, geen cloudverbinding nodig)  
