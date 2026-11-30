@@ -54,3 +54,17 @@
 ## 3. Conclusie voor BarkBot OS Software-Architectuur (ADR-003)
 - **Geen ESP32 op carrier board:** De interne MCU is een gesloten 64-pins LQFP (`U15`, vermoedelijk STM32) zonder zichtbare typenummers.
 - **Veilige abstractielaag:** Door niet rechtstreeks op `TP52`–`TP58` te flashen blijven alle hardwarematige BMS- (14.8V 5Ah) en overstroombeveiligingen intact. Alle uitlezing en besturing verloopt veilig via de **NVIDIA Jetson Nano** (RJ45 Ethernet / Wi-Fi `:8080` API) richting **InfluxDB & Grafana**.
+
+---
+
+## 4. Software-Geverifieerde Hardware-Interfaces (via Lokale `:8080` API)
+Analyse van de open-source API-client (`sensor.py` / `coordinator.py`) bevestigt exact welke fysieke componenten op `TPCB0000008` hun meetwaarden doorsturen naar de NVIDIA Jetson Nano:
+
+| API Endpoint (`:8080`) | Exacte JSON-velden | Fysieke PCB-bron & Interne Bus |
+| :--- | :--- | :--- |
+| `/api/system/batteryStatus` | `percentage`, `availableMowingTime` | **14.8V 5Ah Accu + `U1` Fuel Gauge** (I2C/SMBus) |
+| `/api/system/dockingInfo` | `dockingState`, `chargeStatus`, `chargerState`, `chargingCurrent` (A), `chargingPower` (W) | **`R005` Shunt + `U34` Current-Sense Amp + `Q20`/`D4`** → STM32 ADC → Jetson |
+| `/api/system/powermanager` | `status` | **Buck-converters (`U5`) + STM32 Power Supervisor** (beheert auto-sleep) |
+| `/api/system/motorController/status` | `firmwareVersion`, `hardwareVersion`, `serialNumber`, `uptime` | **`U15` (STM32 LQFP-64)** ↔ Jetson Nano via **UART/CAN (`U12`/`U42`)** |
+| `/api/system/emergencyStop` | `description` | **Magnetische Reed-schakelaar (deksel) + bots-/kantelsensoren** op `U15` |
+| `/api/slam/odometry` | `lat`, `lon`, `acc`, `yaw` | **Wiel-encoders (`U25`) + 4K Camera (`J1` MIPI CSI-2)** fusie op Jetson GPU |
