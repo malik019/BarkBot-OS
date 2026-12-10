@@ -19,3 +19,10 @@
 - **Wat zou ik nu anders doen?** Direct rekening houden met de magnetische dekselsensor (reed-switch) en de robot tijdens netwerktests op externe voeding houden tegen auto-sleep.
 - **Wat heb ik bijgeleerd?** Hardware reverse-engineering op PCB-niveau (BLDC MOSFET-bruggen, buck-converters, R005 shunt, reed-switch, J50 UART) en veilige abstractie via de Jetson-laag.
 - **Wat plan ik de volgende periode?** Live `:8080` API en BMS-telemetrie uitlezen over het lokale netwerk (`192.168.129.33`), InfluxDB & Grafana opzetten (Sprint 2) en daarna onze eigen webinterface/RL-koppeling bouwen.
+
+---
+
+## 📌 Conceptnotities voor Logmoment 3 (Morgen — Dinsdag 1 dec 2026)
+- **Hardware-ontdekking (Geen ESP32):** We dachten vooraf dat er een ESP32 op het bord zat en kenden de exacte configuratie niet. Door het carrier board (`TPCB0000008`) te demonteren konden we de PCB bestuderen en de schakelingen herleiden (NVIDIA Jetson Nano P3448, gesloten STM32 `U15`, BLDC-drivers, buck-converters, `R005` shunt en magnetische reed-schakelaar).
+- **Ontbrekend laadsysteem:** Er is **geen origineel laadstation** aanwezig bij deze Toadi. Na succesvol testen op een 14,8V labvoeding moeten we dus zelf een veilig **4S Li-Ion laadsysteem (16,8V max)** voorzien.
+- **MVP Doelstelling:** De robot stabiel in werking krijgen (voeding + laadoplossing + lokale `:8080` API-koppeling) en een **eigen webinterface** voorzien voor besturing en live monitoring.
