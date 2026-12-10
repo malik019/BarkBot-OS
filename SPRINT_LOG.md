@@ -2,7 +2,7 @@
 
 **Project:** BarkBot OS (EEVE Toadi PRO ombouw naar lokale indoor rover)  
 **Team:** Malik Bogonluri & Stagepartner  
-**Laatste update:** Zaterdag 5 december 2026  
+**Laatste update:** Donderdag 10 december 2026  
 
 ---
 
@@ -32,7 +32,7 @@
 | :--- | :--- | :--- | :--- |
 | **Story 2.1** | Veilig 4S Li-Ion laadsysteem (16,8V CC/CV) / externe voedingsaansluiting voorzien | 🟡 **To Do** | Robot kan veilig opladen en stabiel draaien zonder labvoeding |
 | **Story 2.2** | `docker-compose.yml` (InfluxDB v2 + Grafana) & Python BMS collector script (`backend/collector.py`) | 🟡 **To Do** | Live accuspanning/percentage en motorstatus zichtbaar in Grafana |
-| **Story 2.3** | Eigen FastAPI Webinterface (`backend/main.py` + UI) met live camera-stream & joystick/dog-acties | 🟡 **To Do** | Live videostream en veilige vooruit/achteruit/spin/stop-besturing in browser |
+| **Story 2.3** | Eigen Webinterface (`willow-mobile-ui`: Fastify relay + Svelte UI) met besturing, dog-tricks, expressies & geluid (`R2D2.wav` + `masterVolume`) | ✅ **Done** | Companion-UI (`willow-mobile-ui/`) tegen `10.42.0.191:8080` (`forward`, `backwards`, `spinaround`, `stop`, `showEmotion`, `sound/play`, `sound/stop`, `masterVolume`) |
 | **Story 2.4** | Hot-swappable RL Policy Runner (`backend/rl_runner.py` voor `.onnx`/`.pt` modellen) integreren in Web-UI | 🟡 **To Do** | Dropdown in webinterface om live te wisselen tussen Handmatig, Dog-gedrag en RL-modellen |
 
 ---
