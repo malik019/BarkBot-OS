@@ -19,3 +19,14 @@
 - **Wat zou ik nu anders doen?** Bij het testen met geopende kap direct rekening houden met de magnetische reed-schakelaar (dekselsensor) en meteen een externe voeding/laadoplossing voorzien omdat het originele laadstation ontbreekt.
 - **Wat heb ik bijgeleerd?** Hoe je een onbekend carrier board fysiek demonteert en de aanwezige schakelingen logisch reconstrueert zonder schema of chipnummers, en welke laadeisen het 14,8V 5Ah (4S Li-Ion, max. 16,8V) accupakket heeft.
 - **Wat plan ik de volgende periode?** Onze MVP realiseren: een eigen veilig laadsysteem voorzien om de robot betrouwbaar in werking te krijgen, en een eigen webinterface bouwen voor lokale besturing en monitoring.
+
+---
+
+## Week 2 — Logmoment 3: Maandag 30 nov – Woensdag 2 dec 2026
+**Focus:** Lokale REST API Reverse-Engineering (`:8080`), Externe 14,8V Voeding & Camera Verificatie
+
+- **Wat heb ik gedaan?** Open-source API-client (`eeve_mower_willow`) geanalyseerd (`coordinator.py`, `sensor.py`, `camera.py`, `__init__.py`) om alle lokale `:8080` REST-endpoints in kaart te brengen. Software-naar-hardware mapping gedocumenteerd in `docs/PCB_REVERSE_ENGINEERING.md` en **ADR-004** (Jetson Nano als blackbox via `:8080` API) vastgelegd. De robot gewekt met een externe **14,8V DC labvoeding** op het thuisnetwerk (`192.168.129.33`), de lokale interface verbonden en de live frontcamera (`/image/front/img.jpg`) succesvol geactiveerd.
+- **Wat ging goed?** Alle JSON-telemetrievelden en bewegingscommando's achterhaald zonder de firmware te wijzigen, en directe live camerabeelden binnengehaald via `:8080` ondanks dat het frontschermpje "Offline" (geen EEVE-cloud) meldt.
+- **Wat zou ik nu anders doen?** Meteen een externe 14,8V/laadvoeding aansluiten tijdens netwerktests, zodat de robot niet in batterijbesparende slaapstand valt en onbereikbaar wordt op het netwerk.
+- **Wat heb ik bijgeleerd?** Een gesloten embedded systeem veilig als blackbox aansturen via REST, JSON-telemetrie koppelen aan fysieke PCB-sensoren (`R005` shunt, STM32 `U15`, reed-switch) en een REST-interface opzetten die zowel een web-UI als *Sim-to-Real* RL-modellen ondersteunt.
+- **Wat plan ik de volgende periode?** Een veilig 4S Li-Ion laadsysteem voorzien en starten met de bouw van onze eigen **webinterface** (live camera, besturing en wisselbare RL-modellen) samen met **InfluxDB & Grafana**.
