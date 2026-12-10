@@ -1,41 +1,42 @@
-# 🗓️ BarkBot OS — Volledige Agile Sprint Planning
+# 🏃 Agile Sprint Log — BarkBot OS
 
-## 🏃 Sprint 1: Schoonmaak, Hardware Check & Netwerk Isolatie
-- [x] **Story 1.1 (24-11-2026):** Hardware-architectuur, schaalbaar blokdiagram (`docs/BarkBot-OS.svg`) en documentatiestructuur opzetten.
-- [x] **Story 1.2a (26-11-2026):** Droge schoonmaak behuizing, wielen en onderzijde.
-- [x] **Story 1.2b (26-11-2026):** Laadcontacten en 4K cameralens reinigen.
-- [x] **Story 1.2c (26-11-2026):** EEVE-adapterspanning gecontroleerd (`24V DC`), interne accu uitgelezen (`14.8V 5Ah / 74Wh`, max `16.8V`) en eerste succesvolle boot uitgevoerd!
-- [x] **Story 1.3 (26-11-2026):** Maaidek/messen gedemonteerd, carrier PCB (`TPCB0000008`) volledig gefotografeerd en gedocumenteerd (25 foto's in `docs/images/`).
-- [ ] **Story 1.4 (Volgende sessie):** Verbinden met thuisnetwerk (via Wi-Fi of RJ45 Ethernet), vast LAN-IP instellen, internettoegang blokkeren en `:8080` API + BMS-waarden testen.
-
-## 🏃 Sprint 2: Kernopdracht — Data-opslag & Grafische Webinterface (InfluxDB & Grafana)
-- [ ] **Story 2.1:** Python telemetrie-collector script bouwen in `backend/` dat waarden ophaalt van de lokale Toadi API (`:8080`).
-- [ ] **Story 2.2:** InfluxDB opzetten en robot/BMS-data (`14.8V` accuspanning, laadstatus, verbruik, status) wegschrijven als tijdreeksdata.
-- [ ] **Story 2.3:** Grafana dashboard bouwen voor live grafische monitoring en basisbesturing van de robot.
-
-## 🏃 Sprint 3: Optionele Uitbreiding — Custom Webinterface (FastAPI + WebSockets)
-- [ ] **Story 3.1 (Optioneel):** Eigen FastAPI + WebSockets webinterface voor directe besturing met lage vertraging (joystick, live camera, audio).
-
-## 🏃 Sprint 4: Optionele Uitbreiding — Honden-Pod & AI Trainer
-- [ ] **Story 4.1 (Optioneel):** ESP32-S3 Honden-Pod (snoepjesdispenser + ToF-trapbeveiliging).
-- [ ] **Story 4.2 (Optioneel):** YOLOv8 hondendetectie en automatische `"Zit"`-trainer op de Jetson GPU.
+**Project:** BarkBot OS (EEVE Toadi PRO ombouw naar lokale indoor rover)  
+**Team:** Malik Bogonluri & Stagepartner  
+**Laatste update:** Zaterdag 5 december 2026  
 
 ---
 
-## 📊 Geverifieerde Hardware & Netwerk Gegevens
-- **Model & Serienummer:** `TOADI000003010 PRO`
-- **Carrier PCB:** `TPCB0000008 ind: 05B` (datum `28/02/2022`)
-- **Hoofdcomputer:** NVIDIA Jetson Nano P3448 (`900-13448-0020-000`, 16GB eMMC)
-- **Co-Processor:** Vermoedelijk STM32 (`U15`, LQFP-64 + `X1` kristal, IC-markeringen weggelaserd)
-- **EEVE Adapter Output:** `24V DC`
-- **Interne Li-Ion Accu:** `14.8V 5Ah` (`74Wh`, laadspanning `16.8V`, max `5A`, MFD `15-01-2022`)
-- **Netwerk MAC-adres (Jetson):** `48:b0:2d:67:ad:33` (RJ45 Ethernet + Wi-Fi)
-- **Toadi Vast LAN IP:** `192.168.1.XXX` *(in te vullen bij Story 1.4)*
+## ✅ Sprint 1: Hardware Audit, Reverse-Engineering & Lokale API-Verificatie (Afgerond)
+**Periode:** Week 1 – Week 2 (24 nov – 5 dec 2026)  
+**Doel:** Hardware veilig maken voor binnengebruik, carrier board (`TPCB0000008`) analyseren, blackbox-architectuur vastleggen en live communicatie met de lokale `:8080` REST API tot stand brengen.
+
+| Story | Beschrijving | Status | Bewijs / Resultaat |
+| :--- | :--- | :--- | :--- |
+| **Story 1.1** | Projectopstart, Git-structuur, blokdiagram (`BarkBot-OS.svg`) & ADR-001/002 opzetten | ✅ **Done** | `README.md`, `HANDLEIDING.md`, `docs/BarkBot-OS.svg` |
+| **Story 1.2** | Fysieke reiniging & mechanische demontage maaidek/messen voor veilig binnengebruik | ✅ **Done** | Maaidek verwijderd; veiligheidscheck uitgevoerd |
+| **Story 1.3** | Demontage carrier board (`TPCB0000008 ind: 05B`), PCB reverse-engineering & eerste boot | ✅ **Done** | 27 foto's + componentenmap in `docs/PCB_REVERSE_ENGINEERING.md` (ADR-003) |
+| **Story 1.4** | Lokale `:8080` API reverse-engineeren, externe 14,8V voeding + laptop-hotspot (`10.42.0.191`) opzetten & camera/interface verifiëren | ✅ **Done** | Verbonden via `http://10.42.0.191:8080`, live 4K-camera (`/image/front/img.jpg`) & interface getest (ADR-004) |
+
+### Belangrijkste Bevindingen Sprint 1
+- **Hardware:** NVIDIA Jetson Nano P3448 (`16GB eMMC`) + gesloten STM32 (`U15` co-processor) + 3-fase BLDC MOSFET-bruggen + 14,8V 5Ah (4S Li-Ion) accupakket.
+- **Geen Laadstation:** Origineel laadstation ontbreekt; robot succesvol gewekt via externe **14,8V DC labvoeding** en benaderd via eigen **laptop-hotspot (`10.42.0.191`)**.
+- **Blackbox API (`ADR-004`):** Alle sensoren, BMS-data (`/api/system/batteryStatus`, `/api/system/dockingInfo`), 4K-camera (`/image/front/img.jpg`) en besturing (`/api/navigation/...`) draaien ongeauthenticeerd over poort `:8080`.
 
 ---
 
-## 📌 Notitie voor Morgen (27-11-2026) — Start Story 1.4
-1. **Netwerkkabel (RJ45) aansluiten:** Sluit een Ethernet-kabel aan op de RJ45-poort naast het Jetson-koelblok (zie `docs/images/14-ethernet-poort-rtc-batterij.png`) en verbind deze met de router/switch (zo omzeilen we de oude EEVE-app voor Wi-Fi setup).
-2. **IP-adres opzoeken via MAC (`48:b0:2d:67:ad:33`):** Scan het netwerk vanaf `titan` met `sudo nmap -sn 192.168.1.0/24 | grep -B 2 -i "48:b0:2d:67:ad:33"` (pas subnet aan indien nodig) en stel een vast IP in op de router + blokkeer WAN/internettoegang.
-3. **Lokale API & poorten testen:** Check welke poorten open staan (`nmap -p 1-10000 <TOADI-IP>`) en test `curl -v http://<TOADI-IP>:8080/` voor de batterij- en robotstatus.
-4. **Blokdiagram bijwerken:** In `docs/BarkBot-OS.drawio` het accu-blok nog aanpassen naar `14.8V 5Ah / 74Wh (max 16.8V)` + `STM32 (U15)` + `RJ45 Ethernet`.
+## 🚀 Sprint 2: Laadoplossing, Eigen Webinterface & Telemetrie MVP (Actief)
+**Periode:** Week 3 (vanaf maandag 7 december 2026)  
+**Doel:** Stabiel 4S Li-Ion laad-/voedingssysteem voorzien, eigen FastAPI webinterface bouwen (live camera, besturing & wisselbare RL-modellen) en BMS-telemetrie loggen in InfluxDB + Grafana.
+
+| Story | Beschrijving | Status | Acceptatiecriteria |
+| :--- | :--- | :--- | :--- |
+| **Story 2.1** | Veilig 4S Li-Ion laadsysteem (16,8V CC/CV) / externe voedingsaansluiting voorzien | 🟡 **To Do** | Robot kan veilig opladen en stabiel draaien zonder labvoeding |
+| **Story 2.2** | `docker-compose.yml` (InfluxDB v2 + Grafana) & Python BMS collector script (`backend/collector.py`) | 🟡 **To Do** | Live accuspanning/percentage en motorstatus zichtbaar in Grafana |
+| **Story 2.3** | Eigen FastAPI Webinterface (`backend/main.py` + UI) met live camera-stream & joystick/dog-acties | 🟡 **To Do** | Live videostream en veilige vooruit/achteruit/spin/stop-besturing in browser |
+| **Story 2.4** | Hot-swappable RL Policy Runner (`backend/rl_runner.py` voor `.onnx`/`.pt` modellen) integreren in Web-UI | 🟡 **To Do** | Dropdown in webinterface om live te wisselen tussen Handmatig, Dog-gedrag en RL-modellen |
+
+---
+
+## 📋 Sprint 3: Uitbreidingen & Sim-to-Real Testing (Backlog)
+- **Story 3.1:** *Sim-to-Real* RL-beleid testen op de fysieke Toadi met observatie- en actieruimte gelijk aan simulatie.
+- **Story 3.2:** *(Optioneel)* Extra ESP32-S3 + servo/ToF-sensoren toevoegen voor interactieve "dog"-expressies.
