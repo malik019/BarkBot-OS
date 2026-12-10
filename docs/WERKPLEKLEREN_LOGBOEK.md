@@ -23,10 +23,10 @@
 ---
 
 ## Week 2 — Logmoment 3: Maandag 30 nov – Woensdag 2 dec 2026
-**Focus:** Lokale REST API Reverse-Engineering (`:8080`), Externe 14,8V Voeding & Camera Verificatie
+**Focus:** Lokale REST API Reverse-Engineering (`:8080`), Hotspot-verbinding (`10.42.0.191`) & Camera Verificatie
 
-- **Wat heb ik gedaan?** Open-source API-client (`eeve_mower_willow`) geanalyseerd (`coordinator.py`, `sensor.py`, `camera.py`, `__init__.py`) om alle lokale `:8080` REST-endpoints in kaart te brengen. Software-naar-hardware mapping gedocumenteerd in `docs/PCB_REVERSE_ENGINEERING.md` en **ADR-004** (Jetson Nano als blackbox via `:8080` API) vastgelegd. De robot gewekt met een externe **14,8V DC labvoeding** op het thuisnetwerk (`192.168.129.33`), de lokale interface verbonden en de live frontcamera (`/image/front/img.jpg`) succesvol geactiveerd.
-- **Wat ging goed?** Alle JSON-telemetrievelden en bewegingscommando's achterhaald zonder de firmware te wijzigen, en directe live camerabeelden binnengehaald via `:8080` ondanks dat het frontschermpje "Offline" (geen EEVE-cloud) meldt.
-- **Wat zou ik nu anders doen?** Meteen een externe 14,8V/laadvoeding aansluiten tijdens netwerktests, zodat de robot niet in batterijbesparende slaapstand valt en onbereikbaar wordt op het netwerk.
-- **Wat heb ik bijgeleerd?** Een gesloten embedded systeem veilig als blackbox aansturen via REST, JSON-telemetrie koppelen aan fysieke PCB-sensoren (`R005` shunt, STM32 `U15`, reed-switch) en een REST-interface opzetten die zowel een web-UI als *Sim-to-Real* RL-modellen ondersteunt.
-- **Wat plan ik de volgende periode?** Een veilig 4S Li-Ion laadsysteem voorzien en starten met de bouw van onze eigen **webinterface** (live camera, besturing en wisselbare RL-modellen) samen met **InfluxDB & Grafana**.
+- **Wat heb ik gedaan?** Open-source API-client (`eeve_mower_willow`) geanalyseerd (`coordinator.py`, `sensor.py`, `camera.py`, `__init__.py`) om alle lokale `:8080` REST-endpoints in kaart te brengen. Software-naar-hardware mapping gedocumenteerd in `docs/PCB_REVERSE_ENGINEERING.md` en **ADR-004** (Jetson Nano als blackbox via `:8080` API) vastgelegd. Op de werkplek een externe **14,8V DC labvoeding** aangesloten en een eigen **netwerk-hotspot op de laptop (`10.42.0.191`)** opgezet, waarmee de lokale interface en live 4K-frontcamera (`/image/front/img.jpg`) succesvol werden geactiveerd.
+- **Wat ging goed?** Door een eigen hotspot (`10.42.0.191`) op de laptop te draaien hadden we direct een geïsoleerd lokaal netwerk zonder het schoolnetwerk te hoeven scannen, en kregen we meteen live camerabeeld en telemetrie binnen via `:8080`.
+- **Wat zou ik nu anders doen?** Meteen bij de start een externe 14,8V-voeding én een eigen laptop-hotspot opzetten voor geïsoleerde netwerktests tegen de auto-sleep van de robot.
+- **Wat heb ik bijgeleerd?** Een gesloten embedded systeem veilig als blackbox aansturen via een lokale REST API over een eigen hotspot-subnet (`10.42.0.191:8080`), JSON-telemetrie koppelen aan fysieke PCB-sensoren (`R005` shunt, STM32 `U15`, reed-switch) en een interface ontwerpen voor zowel web-UI als *Sim-to-Real* RL-modellen.
+- **Wat plan ik de volgende periode?** Een veilig 4S Li-Ion laadsysteem voorzien en onze eigen **webinterface** (live camera, besturing en wisselbare RL-modellen) samen met **InfluxDB & Grafana** opzetten voor onze MVP.
