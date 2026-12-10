@@ -68,3 +68,18 @@ Analyse van de open-source API-client (`sensor.py` / `coordinator.py`) bevestigt
 | `/api/system/motorController/status` | `firmwareVersion`, `hardwareVersion`, `serialNumber`, `uptime` | **`U15` (STM32 LQFP-64)** ↔ Jetson Nano via **UART/CAN (`U12`/`U42`)** |
 | `/api/system/emergencyStop` | `description` | **Magnetische Reed-schakelaar (deksel) + bots-/kantelsensoren** op `U15` |
 | `/api/slam/odometry` | `lat`, `lon`, `acc`, `yaw` | **Wiel-encoders (`U25`) + 4K Camera (`J1` MIPI CSI-2)** fusie op Jetson GPU |
+
+---
+
+## 4. Software-Geverifieerde Hardware-Interfaces (via Lokale `:8080` API)
+Analyse van de open-source API-client (`sensor.py`, `coordinator.py`, `camera.py`, `__init__.py`) bevestigt exact welke fysieke componenten op `TPCB0000008` hun meetwaarden doorsturen naar de NVIDIA Jetson Nano:
+
+| API Endpoint (`:8080`) | Exacte JSON-velden / Parameters | Fysieke PCB-bron & Interne Bus |
+| :--- | :--- | :--- |
+| `GET /api/system/batteryStatus` | `percentage`, `availableMowingTime` | **14.8V 5Ah Li-Ion Accu + `U1` Fuel Gauge** (I2C/SMBus) |
+| `GET /api/system/dockingInfo` | `dockingState`, `chargeStatus`, `chargerState`, `chargingCurrent` (A), `chargingPower` (W) | **`R005` Shunt + `U34` Current-Sense Amp + `Q20`/`D4`** → STM32 ADC → Jetson |
+| `GET /api/system/powermanager` | `status` | **Buck-converters (`U5`) + STM32 Power Supervisor** (beheert auto-sleep) |
+| `GET /api/system/motorController/status` | `firmwareVersion`, `hardwareVersion`, `serialNumber`, `uptime` | **`U15` (STM32 LQFP-64)** ↔ Jetson Nano via **UART/CAN (`U12`/`U42`)** |
+| `GET /api/system/emergencyStop` | `description` | **Magnetische Reed-schakelaar (deksel) + bots-/kantelsensoren** op `U15` |
+| `GET /image/front/img.jpg` | Rauwe JPEG-frame (~15 ms latency) | **Front 4K Camera (`J1` MIPI CSI-2)** op Jetson Nano |
+| `PUT /api/navigation/forward` & `GET /navigation/spinaround` | `speed` (m/s), `distance` (m), `turnRadius` (m), `rotation` (°) | **Closed-loop kinematische aansturing** van `_M0`/`_M1` BLDC-motoren via `U15` |
