@@ -248,7 +248,7 @@ fastify.post('/api/act', async (request, reply) => {
     }
   }
 
-  async function playCueSound(targetIp, vol, fileName = 'R2D2.wav') {
+  async function playCueSound(targetIp, vol, fileName = 'chirp.wav') {
     const clampedVol = Math.min(Math.max(Math.round(Number(vol ?? 100)), 0), 100);
     if (clampedVol <= 0) return;
     const soundUrl = new URL(`http://${targetIp}:8080/maintenance/sound/play`);
@@ -500,7 +500,7 @@ fastify.post('/api/act', async (request, reply) => {
 
   if (action === 'playSound' || action === 'stopSound') {
     const isStop = action === 'stopSound';
-    const fileName = String(request.body?.fileName || request.body?.soundName || 'R2D2.wav');
+    const fileName = String(request.body?.fileName || request.body?.soundName || 'chirp.wav');
     const volume = Math.min(Math.max(Math.round(Number(request.body?.volume ?? 100)), 0), 100);
     if (sim.isEnabled) {
       return { ok: true, simulated: true, action, fileName, volume };

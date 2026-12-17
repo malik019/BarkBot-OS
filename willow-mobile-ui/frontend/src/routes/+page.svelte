@@ -253,6 +253,21 @@
   }
 
   let soundVolume = $state(100);
+  const BARKBOT_SOUNDS = [
+    { file: 'chirp.wav', label: 'Chirp' },
+    { file: 'clicker.wav', label: 'Clicker' },
+    { file: 'whine.wav', label: 'Whine' },
+    { file: 'growl.wav', label: 'Growl' },
+    { file: 'beep.wav', label: 'Beep' },
+    { file: 'alert.wav', label: 'Alert' },
+    { file: 'error.wav', label: 'Error' },
+    { file: 'start.wav', label: 'Start' },
+    { file: 'stop.wav', label: 'Stop' },
+    { file: 'dock.wav', label: 'Dock' },
+    { file: 'mow.wav', label: 'Mow' },
+    { file: 'horn.wav', label: 'Horn' }
+  ];
+
 
   /** @param {number} nextVol */
   async function applySoundVolume(nextVol) {
@@ -483,7 +498,6 @@
 
       <button
         type="button"
-        disabled={dogBusy}
         onclick={toggleManualDrive}
         class={manualBtnClass(manualDriveOn)}
       >
@@ -625,14 +639,15 @@
       >
         Stop
       </button>
-      <button
-        type="button"
-        disabled={dogBusy}
-        onclick={() => sendDogAct({ action: 'playSound', soundName: 'R2D2.wav', volume: soundVolume }, `Sound: R2D2 (${soundVolume}%)`, 'sound_r2d2')}
-        class={soundBtnClass(activeDogAction === 'sound_r2d2')}
-      >
-        Sound: R2D2
-      </button>
+      {#each BARKBOT_SOUNDS as s}
+        <button
+          type="button"
+          onclick={() => sendDogAct({ action: 'playSound', soundName: s.file, volume: soundVolume }, `Sound: ${s.label} (${soundVolume}%)`, `sound_${s.file}`)}
+          class={soundBtnClass(activeDogAction === `sound_${s.file}`)}
+        >
+          {s.label}
+        </button>
+      {/each}
         <button
           type="button"
           onclick={() => sendDogAct({ action: 'stopSound' }, 'Stop Sound', 'stop_sound')}
