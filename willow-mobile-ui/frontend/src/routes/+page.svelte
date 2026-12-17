@@ -254,18 +254,7 @@
 
   let soundVolume = $state(100);
   const BARKBOT_SOUNDS = [
-    { file: 'chirp.wav', label: 'Chirp' },
-    { file: 'clicker.wav', label: 'Clicker' },
-    { file: 'whine.wav', label: 'Whine' },
-    { file: 'growl.wav', label: 'Growl' },
-    { file: 'beep.wav', label: 'Beep' },
-    { file: 'alert.wav', label: 'Alert' },
-    { file: 'error.wav', label: 'Error' },
-    { file: 'start.wav', label: 'Start' },
-    { file: 'stop.wav', label: 'Stop' },
-    { file: 'dock.wav', label: 'Dock' },
-    { file: 'mow.wav', label: 'Mow' },
-    { file: 'horn.wav', label: 'Horn' }
+    { file: 'R2D2.wav', label: 'R2D2' }
   ];
 
 

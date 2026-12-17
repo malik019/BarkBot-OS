@@ -34,7 +34,7 @@ if (trickCommands.includes(cmd)) {
 } else if (cmd === 'volume') {
   await postAct({ action: 'setVolume', volume: Number(arg1 ?? 100) });
 } else if (cmd === 'sound') {
-  await postAct({ action: 'playSound', fileName: arg1 || 'chirp.wav', volume: Number(arg2 ?? 100) });
+  await postAct({ action: 'playSound', fileName: arg1 || 'R2D2.wav', volume: Number(arg2 ?? 100) });
 } else if (cmd === 'stopSound') {
   await postAct({ action: 'stopSound' });
 } else {
