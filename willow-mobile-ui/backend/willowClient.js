@@ -42,53 +42,46 @@ export function normalizePower(powerData) {
 }
 
 let lastReachable = null;
+let consecutiveFailures = 0;
 
 export async function pollWillow(mowerIp = '10.42.0.191') {
-  const base = `http://${mowerIp}:8080`;
+  const mowerPort = process.env.MOWER_PORT || '8080';
+  const target = mowerIp.includes(':') ? mowerIp : `${mowerIp}:${mowerPort}`;
+  const base = `http://${target}`;
 
-  const [
-    batteryData,
-    estopData,
-    dockingData,
-    activityData,
-    mowingData,
-    rainData,
-    odomData,
-    powerData
-  ] = await Promise.all([
-    fetchJson(`${base}/api/system/batteryStatus`),
-    fetchJson(`${base}/api/system/emergencyStop`),
-    fetchJson(`${base}/api/system/dockingInfo`),
-    fetchJson(`${base}/api/activities/info`),
-    fetchJson(`${base}/api/system/mowingInfo`),
-    fetchJson(`${base}/sensors/rain`),
-    fetchJson(`${base}/api/slam/odometry`),
-    fetchJson(`${base}/statuslog/sensors/power`)
-  ]);
+  const batteryData = await fetchJson(`${base}/api/system/batteryStatus`, 3500);
+  const powerData = await fetchJson(`${base}/statuslog/sensors/power`, 3500);
 
-  const anyReachable = [
-    batteryData,
-    estopData,
-    dockingData,
-    activityData,
-    mowingData,
-    rainData,
-    odomData,
-    powerData
-  ].some((v) => v !== null);
-
-  if (!anyReachable) {
-    if (lastReachable !== false) {
-      console.warn(`[willowClient] all endpoints unreachable (${mowerIp}:8080)`);
+  if (batteryData === null && powerData === null) {
+    consecutiveFailures += 1;
+    if (consecutiveFailures >= 3 && lastReachable !== false) {
+      console.warn(`[willowClient] all endpoints unreachable (${target})`);
       lastReachable = false;
     }
     return null;
   }
 
+  consecutiveFailures = 0;
   if (lastReachable !== true) {
-    console.info(`[willowClient] connected to mower at ${mowerIp}:8080`);
+    console.info(`[willowClient] connected to mower at ${target}`);
     lastReachable = true;
   }
+
+  const [
+    estopData,
+    dockingData,
+    activityData,
+    mowingData,
+    rainData,
+    odomData
+  ] = await Promise.all([
+    fetchJson(`${base}/api/system/emergencyStop`, 3000),
+    fetchJson(`${base}/api/system/dockingInfo`, 3000),
+    fetchJson(`${base}/api/activities/info`, 3000),
+    fetchJson(`${base}/api/system/mowingInfo`, 3000),
+    fetchJson(`${base}/sensors/rain`, 3000),
+    fetchJson(`${base}/api/slam/odometry`, 3000)
+  ]);
 
   const batteryPct =
     typeof batteryData?.percentage === 'number'

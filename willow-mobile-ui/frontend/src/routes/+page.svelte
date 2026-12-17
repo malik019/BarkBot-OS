@@ -70,10 +70,14 @@
         typeof window !== 'undefined' && window.location?.hostname
           ? window.location.hostname
           : '127.0.0.1';
+      const enrichedPayload =
+        payload.action === 'dogTrick' || payload.action === 'happySpin'
+          ? { volume: soundVolume, ...payload }
+          : payload;
       const res = await fetch(`http://${host}:3001/api/act`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(enrichedPayload)
       });
       const data = await res.json();
       if (data.simulated) {
@@ -597,6 +601,22 @@
         class={trickBtnClass(activeDogAction === 'trick_search')}
       >
         Scan
+      </button>
+      <button
+        type="button"
+        disabled={dogBusy}
+        onclick={() => sendDogAct({ action: 'dogTrick', trick: 'patrol' }, 'Trick: Patrol', 'trick_patrol')}
+        class={trickBtnClass(activeDogAction === 'trick_patrol')}
+      >
+        Patrol
+      </button>
+      <button
+        type="button"
+        disabled={dogBusy}
+        onclick={() => sendDogAct({ action: 'dogTrick', trick: 'lookAround' }, 'Trick: Look Around', 'trick_look')}
+        class={trickBtnClass(activeDogAction === 'trick_look')}
+      >
+        Look Around
       </button>
       <button
         type="button"

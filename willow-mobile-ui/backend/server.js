@@ -248,9 +248,22 @@ fastify.post('/api/act', async (request, reply) => {
     }
   }
 
+  async function playCueSound(targetIp, vol, fileName = 'R2D2.wav') {
+    const clampedVol = Math.min(Math.max(Math.round(Number(vol ?? 100)), 0), 100);
+    if (clampedVol <= 0) return;
+    const soundUrl = new URL(`http://${targetIp}:8080/maintenance/sound/play`);
+    soundUrl.searchParams.set('fileName', fileName);
+    soundUrl.searchParams.set('volume', String(clampedVol));
+    await fetch(soundUrl.toString(), {
+      method: 'GET',
+      headers: { accept: '*/*' },
+      signal: AbortSignal.timeout(8000)
+    }).catch(() => {});
+  }
+
   if (action === 'spin' || action === 'happySpin') {
     const isHappy = action === 'happySpin';
-    const speed = Number(request.body?.speed ?? (isHappy ? 0.25 : 0.2));
+    const speed = Math.min(Math.max(Number(request.body?.speed ?? (isHappy ? 0.15 : 0.2)), 0.05), 0.35);
     const rotation = Number(request.body?.rotation ?? (isHappy ? 360 : 45));
     if (sim.isEnabled) {
       return { ok: true, simulated: true, action, speed, rotation };
@@ -267,15 +280,18 @@ fastify.post('/api/act', async (request, reply) => {
         signal: AbortSignal.timeout(8000)
       }).catch(() => {});
     }
+    if (isHappy) {
+      // Sound cue removed from happySpin to reduce power draw on external supply
+    }
 
-    const spinUrl = new URL(`http://${mowerIp}:8080/navigation/spinaround`);
-    spinUrl.searchParams.set('speed', String(speed));
-    spinUrl.searchParams.set('rotation', String(rotation));
     try {
+      const spinUrl = new URL(`http://${mowerIp}:8080/navigation/spinaround`);
+      spinUrl.searchParams.set('speed', String(speed));
+      spinUrl.searchParams.set('rotation', String(rotation));
       const res = await fetch(spinUrl.toString(), {
         method: 'GET',
         headers: { accept: '*/*' },
-        signal: AbortSignal.timeout(10000)
+        signal: AbortSignal.timeout(12000)
       });
       const body = await res.text();
       return reply.code(res.status).send({
@@ -333,6 +349,28 @@ fastify.post('/api/act', async (request, reply) => {
           { type: 'pause', ms: 500 },
           { type: 'spin', speed: 0.2, rotation: 45 }
         ]
+      },
+      patrol: {
+        emotionName: 'FollowPersons',
+        steps: [
+          { type: 'forward', speed: 0.2, distance: 0.35 },
+          { type: 'pause', ms: 400 },
+          { type: 'spin', speed: 0.2, rotation: 90 },
+          { type: 'pause', ms: 400 },
+          { type: 'spin', speed: 0.2, rotation: -90 },
+          { type: 'pause', ms: 400 },
+          { type: 'backward', speed: 0.2, distance: 0.35 }
+        ]
+      },
+      lookAround: {
+        emotionName: 'WaitForPersons',
+        steps: [
+          { type: 'spin', speed: 0.2, rotation: 60 },
+          { type: 'pause', ms: 450 },
+          { type: 'spin', speed: 0.2, rotation: -120 },
+          { type: 'pause', ms: 450 },
+          { type: 'spin', speed: 0.2, rotation: 60 }
+        ]
       }
     };
 
@@ -350,6 +388,10 @@ fastify.post('/api/act', async (request, reply) => {
     }
 
     await ensureManualDriving(mowerIp);
+
+    if (trickName === 'greet' || trickName === 'wiggle') {
+      await playCueSound(mowerIp, request.body?.volume ?? 100, 'R2D2.wav');
+    }
 
     const emoUrl = new URL(`http://${mowerIp}:8080/api/maintenance/showEmotion`);
     emoUrl.searchParams.set('emotionName', chosenEmotion);

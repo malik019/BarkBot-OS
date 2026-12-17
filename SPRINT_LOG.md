@@ -31,7 +31,7 @@
 | Story | Beschrijving | Status | Acceptatiecriteria |
 | :--- | :--- | :--- | :--- |
 | **Story 2.1** | Veilig 4S Li-Ion laadsysteem (16,8V CC/CV) / externe voedingsaansluiting voorzien | 🟡 **To Do** | Robot kan veilig opladen en stabiel draaien zonder labvoeding |
-| **Story 2.2** | `docker-compose.yml` (InfluxDB v2 + Grafana) & Python BMS collector script (`backend/collector.py`) | 🟡 **To Do** | Live accuspanning/percentage en motorstatus zichtbaar in Grafana |
+| **Story 2.2** | Docker-opstelling (`docker-compose.yml` met InfluxDB v2 & Grafana) + Python BMS collector (`backend/collector.py`) | 🟡 **To Do** | InfluxDB v2 & Grafana draaien in Docker en tonen live BMS-telemetrie van `10.42.0.191:8080` |
 | **Story 2.3** | Eigen Webinterface (`willow-mobile-ui`: Fastify relay + Svelte UI) met besturing, dog-tricks, expressies & geluid (`R2D2.wav` + `masterVolume`) | ✅ **Done** | Companion-UI (`willow-mobile-ui/`) tegen `10.42.0.191:8080` (`forward`, `backwards`, `spinaround`, `stop`, `showEmotion`, `sound/play`, `sound/stop`, `masterVolume`) |
 | **Story 2.4** | Hot-swappable RL Policy Runner (`backend/rl_runner.py` voor `.onnx`/`.pt` modellen) integreren in Web-UI | 🟡 **To Do** | Dropdown in webinterface om live te wisselen tussen Handmatig, Dog-gedrag en RL-modellen |
 

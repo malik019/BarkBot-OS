@@ -2,7 +2,7 @@
 set -euo pipefail
 
 HOTSPOT_UUID="51c1e9ee-e751-4023-bf47-5b9a486617a5"
-INTERNET_CONN="mnet-home"
+INTERNET_CONN="TM_intern"
 IFACE="wlp1s0"
 
 mode="${1:-toggle}"
