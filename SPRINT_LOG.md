@@ -2,7 +2,7 @@
 
 **Project:** BarkBot OS (EEVE Toadi PRO ombouw naar lokale indoor rover)  
 **Team:** Malik Bogonluri & Stagepartner  
-**Laatste update:** Donderdag 10 december 2026  
+**Laatste update:** Zondag 20 december 2026  
 
 ---
 
@@ -25,18 +25,22 @@
 ---
 
 ## 🚀 Sprint 2: Laadoplossing, Eigen Webinterface & Telemetrie MVP (Actief)
-**Periode:** Week 3 (vanaf maandag 7 december 2026)  
-**Doel:** Stabiel 4S Li-Ion laad-/voedingssysteem voorzien, eigen FastAPI webinterface bouwen (live camera, besturing & wisselbare RL-modellen) en BMS-telemetrie loggen in InfluxDB + Grafana.
+**Periode:** Week 3 – Week 4 (vanaf maandag 7 december 2026)  
+**Doel:** Stabiel 4S Li-Ion laad-/voedingssysteem voorzien, eigen Fastify/Svelte webinterface uitbouwen (live camera, besturing, companion-functies & *Follow a Person*), fysieke ESP32-joystickbesturing toevoegen en BMS-telemetrie loggen in InfluxDB + Grafana.
 
 | Story | Beschrijving | Status | Acceptatiecriteria |
 | :--- | :--- | :--- | :--- |
 | **Story 2.1** | Veilig 4S Li-Ion laadsysteem (16,8V CC/CV) / externe voedingsaansluiting voorzien | 🟡 **To Do** | Robot kan veilig opladen en stabiel draaien zonder labvoeding |
 | **Story 2.2** | Docker-opstelling (`docker-compose.yml` met InfluxDB v2 & Grafana) + Python BMS collector (`backend/collector.py`) | 🟡 **To Do** | InfluxDB v2 & Grafana draaien in Docker en tonen live BMS-telemetrie van `10.42.0.191:8080` |
 | **Story 2.3** | Eigen Webinterface (`willow-mobile-ui`: Fastify relay + Svelte UI) met besturing, dog-tricks, expressies & geluid (`R2D2.wav` + `masterVolume`) | ✅ **Done** | Companion-UI (`willow-mobile-ui/`) tegen `10.42.0.191:8080` (`forward`, `backwards`, `spinaround`, `stop`, `showEmotion`, `sound/play`, `sound/stop`, `masterVolume`) |
-| **Story 2.4** | Hot-swappable RL Policy Runner (`backend/rl_runner.py` voor `.onnx`/`.pt` modellen) integreren in Web-UI | 🟡 **To Do** | Dropdown in webinterface om live te wisselen tussen Handmatig, Dog-gedrag en RL-modellen |
+| **Story 2.4** | Interactieve *Follow a Person* workflow (UI-knoppen, `followStep` relay, WebSocket `/events/follow` check & camera motion-fallback) | 🟠 **In Progress** | `Look for Person`/`Follow Person`/`Stop Follow` knoppen in `willow-mobile-ui`, `tracker/follow_person.py` live getest met bewegingsfallback; netwerk-switch (`OpenHotspot` / `mnet-home`) opgeschoond |
+| **Story 2.5** | Fysieke ESP32-joystickbesturing (joystickmodule op ESP32 gekoppeld aan Toadi via relay `:3001` of directe `:8080` API) | 🟡 **To Do** | Joystick leest X/Y-assen + drukknop (stop/actie) met deadzone uit op ESP32 en stuurt `forward`/`backwards`/`spinaround`/`stop` live aan op `10.42.0.191:8080` |
 
 ---
 
-## 📋 Sprint 3: Uitbreidingen & Sim-to-Real Testing (Backlog)
-- **Story 3.1:** *Sim-to-Real* RL-beleid testen op de fysieke Toadi met observatie- en actieruimte gelijk aan simulatie.
-- **Story 3.2:** *(Optioneel)* Extra ESP32-S3 + servo/ToF-sensoren toevoegen voor interactieve "dog"-expressies.
+## 📋 Sprint 3: Reinforcement Learning, Uitbreidingen & Sim-to-Real Testing (Backlog)
+| Story | Beschrijving | Status | Acceptatiecriteria |
+| :--- | :--- | :--- | :--- |
+| **Story 3.1** | Hot-swappable RL Policy Runner (`backend/rl_runner.py` voor `.onnx`/`.pt` modellen) integreren in Web-UI | 🟡 **To Do** | Dropdown in webinterface om live te wisselen tussen Handmatig, Dog-gedrag en RL-modellen |
+| **Story 3.2** | *Sim-to-Real* RL-beleid testen op de fysieke Toadi met observatie- en actieruimte gelijk aan simulatie | 🟡 **To Do** | RL-model stuurt fysieke rover veilig en reproduceerbaar aan op `:8080` |
+| **Story 3.3** | *(Optioneel)* Extra ESP32-S3 + servo/ToF-sensoren toevoegen voor interactieve "dog"-expressies | 🟡 **To Do** | Externe hardware gekoppeld en aanstuurbaar via de UI |
