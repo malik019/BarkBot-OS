@@ -15,9 +15,10 @@ const int DEADZONE = 650;
 const bool INVERT_Y = false;
 const bool INVERT_X = false;
 
-String lastState = "stop";
 unsigned long lastSendMs = 0;
 unsigned long lastWifiAttemptMs = 0;
+bool manualDriveSentForSession = false;
+bool btnWasPressed = false;
 
 bool postJson(const String& payload, const String& label) {
   if (WiFi.status() != WL_CONNECTED) return false;
@@ -28,27 +29,25 @@ bool postJson(const String& payload, const String& label) {
   http.addHeader("Content-Type", "application/json");
 
   int code = http.POST(payload);
-  Serial.printf("POST %s -> %d\n", label.c_str(), code);
+  String body = (code > 0) ? http.getString() : http.errorToString(code);
+  Serial.printf("POST %s -> %d | body: %s\n", label.c_str(), code, body.c_str());
   http.end();
   return (code > 0);
 }
 
-void sendState(const String& state) {
-  if (state == "stop") {
-    postJson("{\"action\":\"stop\"}", "stop");
-  } else if (state == "forward") {
-    postJson("{\"action\":\"moveForward\",\"speed\":0.2,\"distance\":0.2,\"turnRadius\":0.0}", "moveForward");
-  } else if (state == "backward") {
-    postJson("{\"action\":\"moveBackward\",\"speed\":0.2,\"distance\":0.2,\"turnRadius\":0.0}", "moveBackward");
-  } else if (state == "spinLeft") {
-    postJson("{\"action\":\"spin\",\"speed\":0.2,\"rotation\":-30}", "spin(-30)");
-  } else if (state == "spinRight") {
-    postJson("{\"action\":\"spin\",\"speed\":0.2,\"rotation\":30}", "spin(+30)");
-  }
-}
-
 void ensureWifi(unsigned long now) {
-  if (WiFi.status() == WL_CONNECTED) return;
+  if (WiFi.status() == WL_CONNECTED) {
+    if (!manualDriveSentForSession) {
+      Serial.printf("WiFi connected! IP: %s\n", WiFi.localIP().toString().c_str());
+      manualDriveSentForSession = postJson(
+        "{\"action\":\"manualDrive\",\"enabled\":true}",
+        "manualDrive(true)"
+      );
+    }
+    return;
+  }
+
+  manualDriveSentForSession = false;
   if (now - lastWifiAttemptMs < 5000) return;
 
   lastWifiAttemptMs = now;
@@ -68,7 +67,7 @@ void setup() {
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_PASS);
   lastWifiAttemptMs = millis();
-  Serial.println("ESP32 joystick starting...");
+  Serial.println("ESP32 joystick starting (no auto-stop)...");
 }
 
 void loop() {
@@ -79,24 +78,33 @@ void loop() {
   int y = analogRead(PIN_VRY) - CENTER;
   bool btnPressed = (digitalRead(PIN_SW) == LOW);
 
-  String state = "stop";
-  if (btnPressed) {
-    state = "stop";
-  } else if (abs(y) > DEADZONE && abs(y) >= abs(x)) {
-    bool goFwd = INVERT_Y ? (y > 0) : (y < 0);
-    state = goFwd ? "forward" : "backward";
-  } else if (abs(x) > DEADZONE) {
-    bool goLeft = INVERT_X ? (x > 0) : (x < 0);
-    state = goLeft ? "spinLeft" : "spinRight";
+  // SW button sends an immediate stop on press
+  if (btnPressed && !btnWasPressed) {
+    postJson("{\"action\":\"stop\"}", "stop(SW)");
+    lastSendMs = now;
+  }
+  btnWasPressed = btnPressed;
+
+  if (btnPressed || (now - lastSendMs < 1200)) {
+    delay(30);
+    return;
   }
 
-  unsigned long minInterval = (state == "spinLeft" || state == "spinRight") ? 900 : 350;
-  bool stateChanged = (state != lastState);
-  bool repeatAllowed = (state != "stop") && (now - lastSendMs >= minInterval);
-
-  if (stateChanged || repeatAllowed) {
-    sendState(state);
-    lastState = state;
+  if (abs(y) > DEADZONE && abs(y) >= abs(x)) {
+    bool goFwd = INVERT_Y ? (y > 0) : (y < 0);
+    if (goFwd) {
+      postJson("{\"action\":\"moveForward\",\"speed\":0.2,\"distance\":0.2}", "moveForward");
+    } else {
+      postJson("{\"action\":\"moveBackward\",\"speed\":0.2,\"distance\":0.2}", "moveBackward");
+    }
+    lastSendMs = now;
+  } else if (abs(x) > DEADZONE) {
+    bool goLeft = INVERT_X ? (x > 0) : (x < 0);
+    if (goLeft) {
+      postJson("{\"action\":\"spin\",\"speed\":0.2,\"rotation\":-30}", "spin(-30)");
+    } else {
+      postJson("{\"action\":\"spin\",\"speed\":0.2,\"rotation\":30}", "spin(+30)");
+    }
     lastSendMs = now;
   }
 
