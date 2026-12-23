@@ -34,7 +34,7 @@
 | **Story 2.2** | Docker-opstelling (`docker-compose.yml` met InfluxDB v2 & Grafana) + Python BMS collector (`backend/collector.py`) | 🟡 **To Do** | InfluxDB v2 & Grafana draaien in Docker en tonen live BMS-telemetrie van `10.42.0.191:8080` |
 | **Story 2.3** | Eigen Webinterface (`willow-mobile-ui`: Fastify relay + Svelte UI) met besturing, dog-tricks, expressies & geluid (`R2D2.wav` + `masterVolume`) | ✅ **Done** | Companion-UI (`willow-mobile-ui/`) tegen `10.42.0.191:8080` (`forward`, `backwards`, `spinaround`, `stop`, `showEmotion`, `sound/play`, `sound/stop`, `masterVolume`) |
 | **Story 2.4** | Interactieve *Follow a Person* workflow (UI-knoppen, `followStep` relay, WebSocket `/events/follow` check & camera motion-fallback) | 🟠 **In Progress** | `Look for Person`/`Follow Person`/`Stop Follow` knoppen in `willow-mobile-ui`, `tracker/follow_person.py` live getest met bewegingsfallback; netwerk-switch (`OpenHotspot` / `mnet-home`) opgeschoond |
-| **Story 2.5** | Fysieke ESP32-joystickbesturing (joystickmodule op ESP32 gekoppeld aan Toadi via relay `:3001` of directe `:8080` API) | 🟡 **To Do** | Joystick leest X/Y-assen + drukknop (stop/actie) met deadzone uit op ESP32 en stuurt `forward`/`backwards`/`spinaround`/`stop` live aan op `10.42.0.191:8080` |
+| **Story 2.5** | Fysieke ESP32-joystickbesturing (joystickmodule op ESP32 gekoppeld aan Toadi via relay `:3001` of directe `:8080` API) | 🟠 **In Progress** | Joystick leest X/Y-assen + drukknop (stop/actie) met deadzone uit op ESP32 en stuurt `moveForward`/`moveBackward`/`spin`/`stop` aan via `10.42.0.1:3001/api/act` |
 
 ---
 
