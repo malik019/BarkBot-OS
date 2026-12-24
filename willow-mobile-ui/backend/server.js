@@ -29,11 +29,26 @@ fastify.get('/health', async () => ({
   lastFastUpdate
 }));
 
-fastify.get('/api/status', async () => ({
-  ok: true,
-  simEnabled: sim.isEnabled,
-  telemetry: latestTelemetry
-}));
+fastify.get('/api/status', async () => {
+  const now = Date.now();
+  const ageMs = followState.lastUpdate ? now - followState.lastUpdate : null;
+  const personDetected = Boolean(
+    followState.active &&
+    ageMs !== null &&
+    ageMs < 3000 &&
+    followState.targetArea > 0.02
+  );
+  return {
+    ok: true,
+    simEnabled: sim.isEnabled,
+    telemetry: latestTelemetry,
+    followState: {
+      ...followState,
+      ageMs,
+      personDetected
+    }
+  };
+});
 
 fastify.get('/api/sim', async () => sim.status());
 
@@ -82,9 +97,69 @@ const EMOTION_OPTIONS = [
   'BatteryLow', 'BatteryMedium', 'BatteryHigh', 'BatteryFull', 'RemoteControl'
 ];
 
+let followState = { active: false, lastUpdate: 0, targetOffsetX: 0, targetArea: 0 };
+
 fastify.post('/api/act', async (request, reply) => {
   const { action, emotionName } = request.body || {};
   const mowerIp = process.env.MOWER_IP || '10.42.0.191';
+
+
+  if (action === 'followPerson') {
+    const enabled = Boolean(request.body?.enabled);
+    const vol = Number(request.body?.volume ?? 100);
+    followState = { active: enabled, lastUpdate: Date.now(), targetOffsetX: 0, targetArea: 0 };
+
+    if (sim.isEnabled) {
+      return { ok: true, simulated: true, action, enabled, followState };
+    }
+
+    try {
+      if (enabled) {
+        await ensureManualDriving(mowerIp);
+        const emoUrl = new URL(`http://${mowerIp}:8080/api/maintenance/showEmotion`);
+        emoUrl.searchParams.set('emotionName', 'FollowPersons');
+        await fetch(emoUrl.toString(), { method: 'PUT', headers: { accept: '*/*' }, signal: AbortSignal.timeout(8000) }).catch(() => {});
+      } else {
+        const emoUrl = new URL(`http://${mowerIp}:8080/api/maintenance/showEmotion`);
+        emoUrl.searchParams.set('emotionName', 'WaitForPersons');
+        await fetch(emoUrl.toString(), { method: 'PUT', headers: { accept: '*/*' }, signal: AbortSignal.timeout(8000) }).catch(() => {});
+      }
+      return { ok: true, simulated: false, action, enabled, followState };
+    } catch (err) {
+      return reply.code(502).send({ ok: false, simulated: false, action, error: err.message || 'Follow toggle failed' });
+    }
+  }
+
+  if (action === 'followStep') {
+    const offsetX = Number(request.body?.offsetX ?? 0);
+    const areaRatio = Number(request.body?.areaRatio ?? 0);
+    followState = { active: true, lastUpdate: Date.now(), targetOffsetX: offsetX, targetArea: areaRatio };
+
+    if (sim.isEnabled) {
+      return { ok: true, simulated: true, action, offsetX, areaRatio };
+    }
+
+    // Deadband on horizontal alignment (-0.22 to +0.22)
+    if (Math.abs(offsetX) > 0.22) {
+      const deg = Math.round(Math.min(25, Math.max(6, Math.abs(offsetX) * 28))) * (offsetX > 0 ? -1 : 1);
+      const spinUrl = new URL(`http://${mowerIp}:8080/navigation/spinaround`);
+      spinUrl.searchParams.set('rotation', String(deg));
+      spinUrl.searchParams.set('speed', '0.2');
+      const res = await fetch(spinUrl.toString(), { method: 'PUT', headers: { accept: '*/*' }, signal: AbortSignal.timeout(8000) });
+      return { ok: res.ok, simulated: false, action, step: 'spin', rotation: deg, status: res.status };
+    }
+
+    // Move forward gently if person is in desired distance window (0.03 < areaRatio < 0.65)
+    if (areaRatio > 0.03 && areaRatio < 0.65) {
+      const fwdUrl = new URL(`http://${mowerIp}:8080/api/navigation/move`);
+      fwdUrl.searchParams.set('distance', '0.15');
+      fwdUrl.searchParams.set('speed', '0.18');
+      const res = await fetch(fwdUrl.toString(), { method: 'PUT', headers: { accept: '*/*' }, signal: AbortSignal.timeout(8000) }).catch(() => null);
+      return { ok: Boolean(res?.ok), simulated: false, action, step: 'forward', distance: 0.15, status: res?.status ?? 502 };
+    }
+
+    return { ok: true, simulated: false, action, step: 'hold', offsetX, areaRatio };
+  }
 
   if (action === 'showEmotion') {
     if (!emotionName || !EMOTION_OPTIONS.includes(emotionName)) {
@@ -160,12 +235,63 @@ fastify.post('/api/act', async (request, reply) => {
     }
   }
 
-  async function ensureManualDriving(mowerIp) {
-    await fetch(`http://${mowerIp}:8080/api/navigation/startmanualdriving`, {
-      method: 'PUT',
-      headers: { accept: '*/*' },
-      signal: AbortSignal.timeout(6000)
-    }).catch(() => {});
+  const manualDriveState = globalThis.__barkbotManualDriveState ??= new Map();
+  const MANUAL_DRIVE_TTL_MS = 60_000;
+
+  function resetManualDriveState(ip) {
+    manualDriveState.delete(ip);
+  }
+
+  function markManualDriveActive(ip) {
+    manualDriveState.set(ip, {
+      active: true,
+      verifiedAt: Date.now(),
+      inFlight: null
+    });
+  }
+
+  async function ensureManualDriving(ip, { force = false } = {}) {
+    const now = Date.now();
+    const current = manualDriveState.get(ip);
+
+    if (
+      !force &&
+      current?.active &&
+      now - current.verifiedAt < MANUAL_DRIVE_TTL_MS
+    ) {
+      return true;
+    }
+
+    if (current?.inFlight) {
+      return current.inFlight;
+    }
+
+    const run = (async () => {
+      try {
+        const res = await fetch(`http://${ip}:8080/api/navigation/startmanualdriving`, {
+          method: 'PUT',
+          headers: { accept: '*/*' },
+          signal: AbortSignal.timeout(6000)
+        });
+        if (!res.ok) {
+          resetManualDriveState(ip);
+          return false;
+        }
+        markManualDriveActive(ip);
+        return true;
+      } catch {
+        resetManualDriveState(ip);
+        return false;
+      }
+    })();
+
+    manualDriveState.set(ip, {
+      active: current?.active ?? false,
+      verifiedAt: current?.verifiedAt ?? 0,
+      inFlight: run
+    });
+
+    return run;
   }
 
   if (action === 'stop' || action === 'releaseEStop') {
