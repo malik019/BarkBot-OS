@@ -1,4 +1,35 @@
 <script>
+  let followStatus = $state({
+    active: false,
+    personDetected: false,
+    targetOffsetX: 0,
+    targetArea: 0
+  });
+
+  async function refreshFollowStatus() {
+    try {
+      const res = await fetch('http://localhost:3001/api/status');
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data?.followState) {
+        followStatus = {
+          active: Boolean(data.followState.active),
+          personDetected: Boolean(data.followState.personDetected),
+          targetOffsetX: Number(data.followState.targetOffsetX ?? 0),
+          targetArea: Number(data.followState.targetArea ?? 0)
+        };
+      }
+    } catch {
+      // ignore transient network errors while switching hotspots
+    }
+  }
+
+  $effect(() => {
+    refreshFollowStatus();
+    const timer = setInterval(refreshFollowStatus, 750);
+    return () => clearInterval(timer);
+  });
+
   import PowerGraph from '#lib/PowerGraph.svelte';
   import PowerBarGraph from '#lib/PowerBarGraph.svelte';
   import EyeController from '#lib/EyeController.svelte';
@@ -513,6 +544,32 @@
       </button>
       <button
         type="button"
+        onclick={() => sendDogAct({ action: 'followPerson', enabled: true, volume: soundVolume }, 'Follow Person ON', 'follow_on')}
+        class={soundBtnClass(activeDogAction === 'follow_on')}
+      >
+        Follow Person
+      </button>
+      <button
+        type="button"
+        onclick={() => sendDogAct({ action: 'followPerson', enabled: false }, 'Follow Person OFF', 'follow_off')}
+        class={soundBtnClass(activeDogAction === 'follow_off')}
+      >
+        Stop Follow
+      </button>
+      {#if followStatus.active}
+<div class="follow-status-badge" data-testid="follow-status-badge">
+        <span class="pill {followStatus.active ? 'on' : 'off'}">
+          Follow: {followStatus.active ? 'ACTIVE' : 'IDLE'}
+        </span>
+        <span class="pill {followStatus.personDetected ? 'detected' : 'none'}">
+          Person: {followStatus.personDetected ? 'DETECTED' : 'NO TARGET'}
+        </span>
+        <span class="metric">offsetX: {followStatus.targetOffsetX >= 0 ? '+' : ''}{followStatus.targetOffsetX.toFixed(2)}</span>
+        <span class="metric">area: {followStatus.targetArea.toFixed(3)}</span>
+      </div>
+{/if}
+      <button
+        type="button"
         disabled={dogBusy}
         onclick={() => sendDogAct({ action: 'showEmotion', emotionName: 'NoPersonFound' }, 'Lost Person', 'NoPersonFound')}
         class={moodBtnClass(activeDogMood === 'NoPersonFound')}
@@ -667,3 +724,37 @@
 </main>
 
 
+
+<style>
+  .follow-status-badge {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.7rem;
+    border-radius: 0.5rem;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    font-size: 0.85rem;
+    margin: 0.5rem 0;
+  }
+  .follow-status-badge .pill {
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .follow-status-badge .pill.on,
+  .follow-status-badge .pill.detected {
+    background: rgba(34, 197, 94, 0.2);
+    color: #86efac;
+  }
+  .follow-status-badge .pill.off,
+  .follow-status-badge .pill.none {
+    background: rgba(148, 163, 184, 0.15);
+    color: #cbd5e1;
+  }
+  .follow-status-badge .metric {
+    font-family: monospace;
+    color: #e2e8f0;
+  }
+</style>
