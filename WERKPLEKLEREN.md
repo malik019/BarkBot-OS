@@ -12,7 +12,7 @@
 
 ## Overzicht Sprintstand (gekoppeld aan `SPRINT_LOG.md`)
 - **Sprint 1 (24 nov – 5 dec 2026):** Afgerond (`Story 1.1` t/m `1.4`) — hardware audit, demontage carrier board (`TPCB0000008`), blackbox-API op `:8080`.
-- **Sprint 2 (vanaf 7 dec 2026):** Actief — `Story 2.3` (*willow-mobile-ui*) afgerond; `Story 2.4` (*Follow a Person*) in uitvoering; `Story 2.1` (4S Li-Ion voeding/laden), `Story 2.2` (InfluxDB v2 + Grafana + `collector.py`) en `Story 2.5` (fysieke ESP32-joystickbesturing) open.
+- **Sprint 2 (vanaf 7 dec 2026):** Actief — `Story 2.3` (*willow-mobile-ui*) afgerond; `Story 2.4` (*Follow a Person*) in uitvoering; `Story 2.1` (4S Li-Ion voeding/laden), `Story 2.2` (InfluxDB v2 + Grafana + `collector.py`) open; `Story 2.5` (fysieke ESP32-joystickbesturing) afgerond.
 - **Sprint 3 (Backlog):** `Story 3.1` (RL Policy Runner verplaatst uit Sprint 2), `Story 3.2` (*Sim-to-Real*), `Story 3.3` (optionele ESP32-S3 + servo/ToF).
 
 ---
