@@ -16,6 +16,9 @@ const bool INVERT_Y = false;
 const bool INVERT_X = false;
 
 unsigned long lastSendMs = 0;
+unsigned long lastPostDurationMs = 0;
+const unsigned long MAX_POST_DURATION_MS = 500;
+bool postInFlight = false;
 unsigned long lastWifiAttemptMs = 0;
 bool manualDriveSentForSession = false;
 bool btnWasPressed = false;
