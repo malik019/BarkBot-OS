@@ -24,7 +24,7 @@ bool postJson(const String& payload, const String& label) {
   if (WiFi.status() != WL_CONNECTED) return false;
 
   HTTPClient http;
-  http.setTimeout(2500);
+  http.setTimeout(1200);
   http.begin(RELAY_URL);
   http.addHeader("Content-Type", "application/json");
 
@@ -85,7 +85,7 @@ void loop() {
   }
   btnWasPressed = btnPressed;
 
-  if (btnPressed || (now - lastSendMs < 1200)) {
+  if (btnPressed || (now - lastSendMs < 450)) {
     delay(30);
     return;
   }
@@ -101,9 +101,9 @@ void loop() {
   } else if (abs(x) > DEADZONE) {
     bool goLeft = INVERT_X ? (x > 0) : (x < 0);
     if (goLeft) {
-      postJson("{\"action\":\"spin\",\"speed\":0.2,\"rotation\":-30}", "spin(-30)");
+      postJson("{\"action\":\"moveForward\",\"speed\":0.25,\"distance\":0.2,\"turnRadius\":-0.4}", "turnLeft(r=-0.4)");
     } else {
-      postJson("{\"action\":\"spin\",\"speed\":0.2,\"rotation\":30}", "spin(+30)");
+      postJson("{\"action\":\"moveForward\",\"speed\":0.25,\"distance\":0.2,\"turnRadius\":0.4}", "turnRight(r=+0.4)");
     }
     lastSendMs = now;
   }
