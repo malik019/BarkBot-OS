@@ -88,3 +88,9 @@
 - **Wat zou ik nu anders doen?** Meteen `which -a` en `alias` controleren bij CLI-wijzigingen en omgevingsvariabelen per locatie scheiden.
 - **Wat heb ik bijgeleerd?** Lichtgevoeligheid van eenvoudige JPEG-bewegingsdetectie en betrouwbaar `nmcli`-schakelen met UUID's en shell-functies.
 - **Wat plan ik de volgende periode?** Starten met **Story 2.5** (ESP32-joystickbesturing), verder met **Story 2.2** (InfluxDB v2 & Grafana) en stabiliseren van *Follow a Person*.
+
+### 23 december 2026 — ESP32-joystick & Fastify-relay: timinganalyse en `ensureManualDriving`-cache
+
+* **Relay-overhead vs. directe rover-API:** Metingen met `curl` toonden aan dat de Fastify-relay (`:3001`) zelf nauwelijks vertraging introduceert: `moveForward` kwam uit op **14,4 ms** totaal (tegen **5,7 ms** direct op Toadi `:8080`, delta ~8,7 ms) en `spin` op **73,0 ms** (tegen **6,9 ms** direct op `/navigation/spinaround`).
+* **Caching van `ensureManualDriving`:** Omdat elke bewegingsactie in `backend/server.js` vooraf `PUT /api/navigation/startmanualdriving` aanriep, is een per-IP cache met 60s TTL, in-flight lock en reset bij fouten toegevoegd. Na herstart zakte `spin` van **89,6 ms** (`spin-1`, arming) naar **12,6 ms** (`spin-2`, cache hit).
+* **Alpha-firmware & stop-and-go gedrag:** De resterende stop-and-go-ervaring op de ESP32-joystick (`10.42.0.119`) wordt niet veroorzaakt door de relay, maar door discrete stap-/boogcommando's in de alpha-firmware (geen continue 360°-tanksturing), het vermijden van automatische `stop`-annulering bij stick-release en de send-cooldown in `esp32_joystick.ino`.
